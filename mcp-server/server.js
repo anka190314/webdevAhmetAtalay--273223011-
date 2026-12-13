@@ -25,6 +25,7 @@ function toolResult(id, text, isError) {
 
 let initDb, resolveToken, getWorkstationSlots, getUpcomingBookingsForUser, createBooking, getLabUsage;
 let BookingConflict;
+let KNOWN_ERRORS = [];
 let dbInitialized = false;
 
 async function ensureServices() {
@@ -45,6 +46,7 @@ async function ensureServices() {
 
     const errMod = await import(pathToFileURL(path.join(__dirname, "../src/services/errors.js")).href);
     BookingConflict = errMod.BookingConflict;
+    KNOWN_ERRORS = Object.values(errMod).filter((E) => typeof E === "function");
   }
   if (!dbInitialized) {
     await initDb();
@@ -234,7 +236,12 @@ rl.on("line", (line) => {
           if (BookingConflict && err instanceof BookingConflict) {
             toolResult(msg.id, "This slot is already booked", true);
           } else {
-            toolResult(msg.id, err.message, true);
+            if (err && KNOWN_ERRORS.some((E) => err instanceof E)) {
+              toolResult(msg.id, err.message, true);
+            } else {
+              console.error("MCP tool failed:", err);
+              toolResult(msg.id, "Something went wrong. Please try again.", true);
+            }
           }
         }
       } else {
