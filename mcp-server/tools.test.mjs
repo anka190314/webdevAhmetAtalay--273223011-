@@ -150,3 +150,20 @@ test("AC-28 lab_usage with staff token returns lab usage and with student token 
     assert.strictEqual(result.isError, true);
   });
 });
+
+test('R5 an unexpected failure in a tool returns a generic message, not the raw database error', async () => {
+  const leaks = /invalid input syntax|relation "|column "|syntax error|violates|ECONN|pg_/i;
+  await withServer(token1, async (server) => {
+    const calls = [
+      ['book_slot', { workstation_id: 'abc', date, slot: 1 }],
+      ['free_workstations', { lab_id: 'abc', date }],
+      ['book_slot', { workstation_id: ws.id, date: 'not-a-date', slot: 1 }],
+    ];
+    for (const [name, args] of calls) {
+      const result = await server.callTool(name, args);
+      if (result.isError) {
+        assert.doesNotMatch(result.content[0].text, leaks, `${name} leaked: ${result.content[0].text}`);
+      }
+    }
+  });
+});
