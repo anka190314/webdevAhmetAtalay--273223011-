@@ -219,3 +219,17 @@ Changed in review: the first plan added labs (POST /api/labs), which no criterio
 - Found by looking at screenshots, not by tests: my own "keep the old grid while loading" change left the old grid under the error message, so a Book button would have booked the previous date (fixed in fd220f9); a pasted command ran twice and added a line and a test twice (bc31aee); "Back to Labs" measured 32 px (bf2c2c2).
 - A false claim about deployment, made by the planning assistant (Claude): it said Render had stopped deploying automatically after the rollback. The Events page had only not been refreshed; both pushes had been deployed by Auto-Deploy.
 - Result: 102 tests, the coverage gate green, checks/ex4.mjs 34/34 in a fresh clone, nine screenshots in docs/ui.
+
+
+
+
+
+## 2026-12-12 and 2026-12-13 · Exercise 5: adversarial review
+- Goal: review my peer's project (bariscalli30/webdev--273223010-, commit ea438cc) with two agent passes and by hand, then fix what my peer confirmed in my project.
+- Pass A: Gemini CLI, gemini-3.5-flash-lite, "skeptical security reviewer" prompt, read-only (I answered No to every command, including npm audit). 20 requests. Its first answer was cut by the per-minute quota; I asked again without letting it read more files. Result: 9 items, of which six said "no problem".
+- Pass B: Gemini CLI in a fresh session, a different prompt ("attacker, only problems you can point at"). 11 requests, also cut by the quota once. Result: 5 findings; 3 were false positives (R3, R4, R8).
+- What went wrong with the agent: both passes ran short on the free quota and had to be asked a second time; pass B called the API key in the URL "high" although nothing logs it; it claimed e-mail addresses leak although the output had only id and name; in pass A, Gemini tried to run npm audit by itself and I refused.
+- Sign-in problem: Google sign-in in the peer's codespace kept falling back to an API key prompt. I used a separate temporary key in its own project, only for this review, and deleted it afterwards.
+- By hand: R1 (MCP organizer fallback, high) and R2 (capacity race, medium) were reproduced on the local copy; R7 (touch targets, 18px and 12px) was found by measuring and no agent reported it.
+- Part B: the peer's review of my project had two real findings, R2 (no rate limit on sign-in) and R5 (MCP returned raw error messages). Test and fix commits: fa2a1a4, 702cb32, da6b4bb, ab36416. I wrote these by hand, no agent.
+- False claim by the planning assistant (Claude): it first said the cause of a missing test count was only the database container; and it ran two commands in my own codespace that were meant for the peer's, so the first outputs were about the wrong project.

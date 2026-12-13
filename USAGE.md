@@ -44,6 +44,8 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | 2026-11-19 | Gemini CLI: Google sign-in, routes and login page | not recorded | not recorded | | |
 | 2026-11-20 | Gemini CLI: UI fixes, part 1 (design tokens, focus ring, 44 px targets), stopped by the rate limit about ten times | not recorded | not recorded | | |
 | 2026-11-20 | Gemini CLI: UI fixes, part 2, a restarted session that had lost the task; stopped, and the part was done by hand | not recorded | not recorded | | |
+| 2026-12-12 | Gemini CLI: review pass A of the peer project (read only, skeptical reviewer prompt), cut once by the rate limit | 482 499 (383 483 cached) | 2 916 | | $0.1520 |
+| 2026-12-12 | Gemini CLI: review pass B of the peer project (fresh session, attacker prompt), cut once by the rate limit | 262 682 (217 403 cached) | 1 782 | | $0.0833 |
 
 Price list: Gemini API list price for gemini-3.5-flash-lite, $0.30 per 1M input tokens and $2.50 per 1M output tokens (ai.google.dev/gemini-api/docs/pricing, checked 2026-10-15). Cached input tokens are counted at the full input price, so the real cost would be lower. The claude.ai chat does not show token counts.
 
