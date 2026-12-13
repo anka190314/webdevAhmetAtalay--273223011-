@@ -4,12 +4,22 @@ import { exchangeCodeForTokens, verifyIdToken } from '../services/googleAuth.js'
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+import { rateLimit } from 'express-rate-limit';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicDir = path.join(__dirname, '../../public');
 
 const router = express.Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many sign-in attempts. Try again later.' }
+});
 
 router.get('/login', (req, res) => {
   if (req.session && req.session.userId) {
@@ -18,7 +28,7 @@ router.get('/login', (req, res) => {
   res.sendFile(path.join(publicDir, 'login.html'));
 });
 
-router.post('/api/login', async (req, res) => {
+router.post('/api/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
