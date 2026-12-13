@@ -29,3 +29,10 @@ Where I looked besides the passes: the MCP server (R1: its tools use `eventServi
 ## Replies to the review of my project
 
 Waiting for my peer's review of my project.
+
+
+- R1 (Google ID token signature, high): disputed. `src/services/googleAuth.js` receives the id_token in the response to a server-side POST to `https://oauth2.googleapis.com/token`, over TLS, with the client secret and the PKCE verifier. OpenID Connect Core 3.1.3.7 allows the TLS server check instead of a signature check in this flow. The code checks `iss`, `aud` and `exp`, and the callback checks `state` (tests in `src/services/googleAuth.test.mjs` and `src/server.test.mjs`). The token never comes from the browser, so it cannot be forged by a user.
+- R2 (no rate limiting, medium): fixed. Test `fa2a1a4` (red), fix `702cb32`: `/api/login` allows 10 failed attempts per 15 minutes per client and then answers 429 (successful sign-ins are not counted). Only sign-in is limited; booking is not, because it needs a session and a free slot.
+- R3 (prompt injection in the search, unsure): disputed. The sentence reaches the model, but the answer is only used after it is checked against real labs, weekdays that are not in the past and slots 0 to 5 (AC-21), and nothing is booked by the search. The worst result is a wrong date selected on the screen.
+- R4 (cookie configuration, false positive): agreed, no change.
+- R5 (MCP error messages, unsure): fixed. Test `da6b4bb` (red), fix `ab36416`: errors from `src/services/errors.js` keep their message, any other error returns "Something went wrong. Please try again." and the original goes to stderr.
